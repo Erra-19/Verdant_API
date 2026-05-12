@@ -1,0 +1,71 @@
+services:
+  verdant-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: verdant-api
+    restart: unless-stopped
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_KEY=${APP_KEY}
+      - APP_URL=https://api.verdant.erri.online
+      - DB_CONNECTION=mysql
+      - DB_HOST=verdant-mysql
+      - DB_PORT=3306
+      - DB_DATABASE=verdant
+      - DB_USERNAME=verdant
+      - DB_PASSWORD=${DB_PASSWORD}
+      - REDIS_HOST=verdant-redis
+      - REDIS_PORT=6379
+      - QUEUE_CONNECTION=redis
+      - CACHE_STORE=redis
+      - SESSION_DRIVER=redis
+      - FIREBASE_CREDENTIALS=${FIREBASE_CREDENTIALS}
+      - SANCTUM_STATEFUL_DOMAINS=verdant.erri.online
+    volumes:
+      - verdant_storage:/var/www/html/storage/app
+    networks:
+      - webnet
+      - verdant-internal
+    ports:
+      - "9020:80"
+    depends_on:
+      - verdant-mysql
+      - verdant-redis
+
+  verdant-mysql:
+    image: mysql:8.0
+    container_name: verdant-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_DATABASE=verdant
+      - MYSQL_USER=verdant
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+    volumes:
+      - verdant_mysql:/var/lib/mysql
+    networks:
+      - verdant-internal
+
+  verdant-redis:
+    image: redis:7-alpine
+    container_name: verdant-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - verdant_redis:/data
+    networks:
+      - verdant-internal
+
+volumes:
+  verdant_storage:
+  verdant_mysql:
+  verdant_redis:
+
+networks:
+  webnet:
+    external: true
+    name: webnet
+  verdant-internal:
+    driver: bridge
