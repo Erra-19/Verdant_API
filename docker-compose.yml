@@ -5,11 +5,12 @@ services:
       dockerfile: docker/Dockerfile
     container_name: verdant-api
     restart: unless-stopped
+    env_file: .env.docker
     environment:
       - APP_ENV=production
       - APP_DEBUG=false
       - APP_KEY=${APP_KEY}
-      - APP_URL=https://api.verdant.erri.online
+      - APP_URL=https://verdant.erri.online
       - DB_CONNECTION=mysql
       - DB_HOST=verdant-mysql
       - DB_PORT=3306
@@ -23,7 +24,9 @@ services:
       - SESSION_DRIVER=redis
       - FIREBASE_CREDENTIALS=${FIREBASE_CREDENTIALS}
       - SANCTUM_STATEFUL_DOMAINS=verdant.erri.online
+      - APP_TRUSTED_PROXIES=*
     volumes:
+      - .:/var/www/html
       - verdant_storage:/var/www/html/storage/app
     networks:
       - webnet
@@ -38,11 +41,12 @@ services:
     image: mysql:8.0
     container_name: verdant-mysql
     restart: unless-stopped
+    env_file: .env.docker
     environment:
       - MYSQL_DATABASE=verdant
       - MYSQL_USER=verdant
       - MYSQL_PASSWORD=${DB_PASSWORD}
-      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD:-rootsecret}
     volumes:
       - verdant_mysql:/var/lib/mysql
     networks:

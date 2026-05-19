@@ -4,7 +4,11 @@ php-fpm -D
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
-php artisan migrate --force
+
+until php artisan migrate --force 2>&1; do
+    echo "Waiting for MySQL..."
+    sleep 3
+done
 
 php artisan storage:link --force
 
